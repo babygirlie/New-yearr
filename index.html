@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Jeetu Bhai — 2026 Outro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: auto; /* Controlled smoothly via JS for auto-scroll */
+    }
+
+    body {
+      background: #07070c;
+      color: #f4f4f8;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      overflow-y: hidden; /* Locked until Start is pressed */
+    }
+
+    body.started {
+      overflow-y: auto;
+    }
+
+    /* Animated Stars Canvas */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Opening Curtain / Start Screen */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, #141422 0%, #06060a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 1.2s ease, visibility 1.2s ease;
+    }
+
+    #start-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pre-title {
+      font-size: 0.85rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #d4af37;
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    #start-screen h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 500;
+      margin-bottom: 12px;
+      text-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+    }
+
+    .sub-hint {
+      color: #a0a0b5;
+      font-size: 0.95rem;
+      margin-bottom: 36px;
+    }
+
+    #start-btn {
+      padding: 16px 46px;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-family: 'Cinzel', serif;
+      color: #07070c;
+      background: linear-gradient(135deg, #f3d27a, #d4af37);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #start-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 45px rgba(212, 175, 55, 0.7);
+    }
+
+    /* Main Content Scenes */
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      text-align: center;
+    }
+
+    .scene-text {
+      max-width: 720px;
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .scene-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .year-label {
+      font-size: 0.85rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #d4af37;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4.5vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+
+    h2 em {
+      color: #f3d27a;
+      font-style: italic;
+    }
+
+    p.lead {
+      font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+      line-height: 1.8;
+      color: #cfd0df;
+      margin-top: 20px;
+      font-weight: 300;
+    }
+
+    /* Credits / Outro Scene */
+    #credits-section {
+      min-height: 140vh;
+      padding: 120px 24px;
+      background: linear-gradient(180deg, transparent 0%, rgba(10, 10, 18, 0.85) 20%, rgba(10, 10, 18, 0.95) 80%, transparent 100%);
+    }
+
+    .credits-header {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      letter-spacing: 6px;
+      color: #d4af37;
+      margin-bottom: 60px;
+      text-transform: uppercase;
+    }
+
+    .credits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .credit-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .credit-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .credit-role {
+      font-size: 0.78rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #9e9fb8;
+      margin-bottom: 8px;
+    }
+
+    .credit-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 3.8vw, 2.3rem);
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+
+    .credit-name.gold {
+      color: #f3d27a;
+      text-shadow: 0 0 18px rgba(243, 210, 122, 0.35);
+    }
+
+    /* Final Paragraph Scene */
+    #finale {
+      min-height: 110vh;
+      position: relative;
+    }
+
+    .finale-card {
+      max-width: 720px;
+      padding: 48px 36px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+    }
+
+    .finale-card p {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.3rem, 3vw, 1.9rem);
+      line-height: 1.7;
+      color: #f7f7fb;
+      margin-bottom: 24px;
+    }
+
+    .signature {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      color: #f3d27a;
+      margin-top: 12px;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px rgba(243, 210, 122, 0.4);
+    }
+
+    .new-year-tag {
+      margin-top: 32px;
+      font-size: 0.9rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #a0a0b5;
+    }
+
+    /* Subtle Floating Music Status */
+    #music-indicator {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 50;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: #d4af37;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    #music-indicator.show {
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Song (Replace 'song.mp3' with your song file name or URL) -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- Opening Start Screen -->
+  <div id="start-screen">
+    <span class="pre-title">31 December 2026</span>
+    <h1>A Year With You</h1>
+    <p class="sub-hint">Put your volume up & tap start</p>
+    <button id="start-btn">Start</button>
+  </div>
+
+  <div id="music-indicator">♪ Playing</div>
+
+  <!-- Main Tribute Content -->
+  <main>
+
+    <!-- Scene 1 -->
+    <section>
+      <div class="scene-text">
+        <span class="year-label">Chapter 01</span>
+        <h2>The year finally comes to an end...</h2>
+        <p class="lead">And before the clock strikes twelve, there is one thing I really wanted to say to you.</p>
+      </div>
+    </section>
+
+    <!-- Scene 2 -->
+    <section>
+      <div class="scene-text">
+        <span class="year-label">Chapter 02</span>
+        <h2>I gained many things and lost several things...</h2>
+        <p class="lead">People changed, vibes faded, plans broke.<br>But <em>you never changed.</em></p>
+      </div>
+    </section>
+
+    <!-- Scene 3 -->
+    <section>
+      <div class="scene-text">
+        <span class="year-label">Chapter 03</span>
+        <h2>Like I saw you from <em>Day 1</em>,<br>you're just like that till now.</h2>
+        <p class="lead">Same loyalty. Same madness. Same brother.<br>Thank you for staying real in a fake world.</p>
+      </div>
+    </section>
+
+    <!-- Outro Credits Scene -->
+    <section id="credits-section">
+      <div class="credits-header">— 2026 : The End Credits —</div>
+      <div class="credits-list">
+        <div class="credit-item">
+          <div class="credit-role">Directed By</div>
+          <div class="credit-name gold">God</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Produced By</div>
+          <div class="credit-name gold">God</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Lead By</div>
+          <div class="credit-name">Us</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Destroyed By</div>
+          <div class="credit-name">Girls</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Late Night Therapy By</div>
+          <div class="credit-name">Random Bakchodi & Chai</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Sponsored By</div>
+          <div class="credit-name">Overthinking & Zero Sleep</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Special Appearance</div>
+          <div class="credit-name">Bad Decisions</div>
+        </div>
+        <div class="credit-item">
+          <div class="credit-role">Lifetime Support By</div>
+          <div class="credit-name gold">My Brother, Jeetu</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Paragraph Scene -->
+    <section id="finale">
+      <div class="scene-text finale-card">
+        <span class="year-label">Happy New Year 2027</span>
+        <p>
+          Bhai, if anything happens, my only wish for the new year is that you always stay with me, the whole year.
+        </p>
+        <p><em>Tu jaan hai mera.</em></p>
+        <div class="signature">Love you Jeetu bhai ❤️</div>
+        <div class="new-year-tag">Here's to another year of us</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Starfield Background
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 120; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        speed: Math.random() * 0.25 + 0.05,
+        alpha: Math.random() * 0.8 + 0.2
+      });
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.y -= s.speed;
+        if (s.y < 0) {
+          s.y = canvas.height;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(243, 210, 122, ${s.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.25 });
+
+    document.querySelectorAll('.scene-text, .credit-item').forEach(el => observer.observe(el));
+
+    // Auto-Scroll + Audio Trigger on Start
+    const startBtn = document.getElementById('start-btn');
+    const startScreen = document.getElementById('start-screen');
+    const bgMusic = document.getElementById('bg-music');
+    const musicIndicator = document.getElementById('music-indicator');
+
+    let isAutoScrolling = false;
+    let scrollSpeed = 0.75; // Lower = slower cinematic scroll, Higher = faster
+
+    function autoScrollStep() {
+      if (!isAutoScrolling) return;
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY < maxScroll) {
+        window.scrollBy(0, scrollSpeed);
+        requestAnimationFrame(autoScrollStep);
+      } else {
+        isAutoScrolling = false;
+      }
+    }
+
+    startBtn.addEventListener('click', () => {
+      // Unlock scrolling & hide start screen
+      document.body.classList.add('started');
+      startScreen.classList.add('hidden');
+
+      // Start music
+      bgMusic.play().then(() => {
+        musicIndicator.classList.add('show');
+      }).catch(() => {
+        console.log('Add song.mp3 in the same folder to play audio.');
+      });
+
+      // Start auto-scroll smoothly after curtain fades
+      setTimeout(() => {
+        isAutoScrolling = true;
+        requestAnimationFrame(autoScrollStep);
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
